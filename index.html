@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07080c" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Gap Notice Generator" />
+  <title>Gap Notice Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230c0e14'/%3E%3Cpath d='M16 7l9 16H7L16 7z' fill='none' stroke='%237c9cff' stroke-width='1.8'/%3E%3Ccircle cx='16' cy='20.2' r='1.1' fill='%237c9cff'/%3E%3Cpath d='M16 12.2v5' stroke='%237c9cff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #07080c;
+      --bg-2: #0c0e14;
+      --line: rgba(255,255,255,.08);
+      --line-2: rgba(255,255,255,.14);
+      --text: #eef1f7;
+      --mute: #8b93a8;
+      --dim: #5c6478;
+      --blue: #8aa4ff;
+      --blue-2: #b7c6ff;
+      --blue-d: rgba(124,156,255,.14);
+      --ok: #3dd6a3;
+      --ok-d: rgba(61,214,163,.12);
+      --bad: #ff7b86;
+      --bad-d: rgba(255,123,134,.12);
+      --safe-t: env(safe-area-inset-top, 0px);
+      --safe-b: env(safe-area-inset-bottom, 0px);
+      --font: "Plus Jakarta Sans", "Noto Sans Bengali", system-ui, sans-serif;
+      --display: "Syne", "Plus Jakarta Sans", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; }
+    html, body { min-height: 100%; }
+    body {
+      font-family: var(--font);
+      background:
+        radial-gradient(900px 480px at 12% -10%, rgba(90,120,255,.16), transparent 55%),
+        radial-gradient(700px 420px at 110% 8%, rgba(80,200,255,.08), transparent 50%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    button, input, textarea { font-family: inherit; color: inherit; }
+
+    .shell {
+      width: min(1120px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: calc(28px + var(--safe-t)) 0 calc(48px + var(--safe-b));
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border: 1px solid var(--line-2);
+      box-shadow: 0 12px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08);
+    }
+    .brand h1 {
+      font-family: var(--display);
+      font-size: clamp(1.35rem, 3.6vw, 1.75rem);
+      font-weight: 800;
+      letter-spacing: -0.045em;
+      line-height: 1;
+    }
+    .brand h1 em {
+      font-style: normal;
+      color: var(--blue-2);
+    }
+    .brand small {
+      display: block;
+      margin-top: 5px;
+      color: var(--mute);
+      font-size: .8rem;
+      font-weight: 500;
+    }
+    .live {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color: var(--mute);
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .live b {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 0 4px var(--ok-d);
+    }
+
+    .grid {
+      display: grid;
+      gap: 18px;
+    }
+    @media (min-width: 980px) {
+      .grid { grid-template-columns: 1fr 1fr; align-items: start; }
+      .sticky { position: sticky; top: 18px; }
+    }
+
+    .panel {
+      position: relative;
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.02));
+      border: 1px solid var(--line);
+      box-shadow: 0 30px 70px rgba(0,0,0,.35);
+      overflow: hidden;
+    }
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(186,204,255,.45), transparent);
+    }
+
+    .pad { padding: 22px; }
+
+    .kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .kicker h2 {
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--mute);
+    }
+
+    .gap-box {
+      border-radius: 18px;
+      padding: 16px;
+      background: rgba(0,0,0,.28);
+      border: 1px solid var(--line);
+    }
+    .gap-box label {
+      display: block;
+      font-size: .84rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 56px 1fr 56px;
+      gap: 10px;
+      align-items: center;
+    }
+    .step button {
+      height: 56px;
+      border: 1px solid var(--line-2);
+      background: rgba(255,255,255,.04);
+      border-radius: 16px;
+      font-size: 1.45rem;
+      color: var(--blue-2);
+      cursor: pointer;
+      transition: .15s ease;
+    }
+    .step button:hover { background: var(--blue-d); }
+    .step button:active { transform: scale(.96); }
+    .step input {
+      height: 56px;
+      text-align: center;
+      border: 1px solid var(--line);
+      background: #0a0c12;
+      border-radius: 16px;
+      font-family: var(--display);
+      font-size: 1.7rem;
+      font-weight: 800;
+      letter-spacing: -.04em;
+      outline: none;
+    }
+    .step input:focus {
+      border-color: rgba(138,164,255,.7);
+      box-shadow: 0 0 0 4px var(--blue-d);
+    }
+    .step input::-webkit-outer-spin-button,
+    .step input::-webkit-inner-spin-button { -webkit-appearance: none; }
+    .step input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+
+    .preview-line {
+      margin-top: 12px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--blue-d);
+      color: var(--blue-2);
+      font-size: .84rem;
+      font-weight: 600;
+    }
+    .preview-line span { color: #fff; }
+    .hint {
+      margin-top: 8px;
+      color: var(--dim);
+      font-size: .75rem;
+    }
+
+    .lab {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 8px;
+      font-size: .84rem;
+      font-weight: 700;
+    }
+    .lab em {
+      font-style: normal;
+      color: var(--dim);
+      font-weight: 500;
+      font-size: .75rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 280px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      background: #080a10;
+      border-radius: 18px;
+      padding: 16px 16px 34px;
+      font-size: 16px;
+      line-height: 1.65;
+      outline: none;
+    }
+    textarea:focus {
+      border-color: rgba(138,164,255,.65);
+      box-shadow: 0 0 0 4px var(--blue-d);
+    }
+    textarea::placeholder { color: #4d5568; }
+    .ta { position: relative; }
+    .meta {
+      position: absolute;
+      right: 12px;
+      bottom: 10px;
+      font-size: .7rem;
+      color: var(--dim);
+      pointer-events: none;
+    }
+
+    .pills { display: flex; flex-wrap: wrap; gap: 7px; min-height: 20px; margin-top: 12px; }
+    .pill {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.03);
+      color: var(--mute);
+      font-size: .73rem;
+      font-weight: 600;
+    }
+    .pill b { color: var(--text); }
+    .pill.ok { background: var(--ok-d); border-color: rgba(61,214,163,.22); color: #9beed0; }
+    .pill.bad { background: var(--bad-d); border-color: rgba(255,123,134,.22); color: #ffb4ba; }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--line-2);
+      background: rgba(255,255,255,.04);
+      min-height: 48px;
+      border-radius: 14px;
+      padding: 0 14px;
+      font-size: .92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .15s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+    .btn.go {
+      grid-column: 1 / -1;
+      min-height: 52px;
+      border: 0;
+      color: #081018;
+      background: linear-gradient(180deg, #d7e0ff, #8aa4ff);
+      box-shadow: 0 14px 30px rgba(110,140,255,.22);
+    }
+    .btn.go:hover { filter: brightness(1.05); }
+    .btn.soft:hover { background: rgba(255,255,255,.07); }
+    .btn.wipe:hover { background: var(--bad-d); border-color: rgba(255,123,134,.3); color: #ffc1c6; }
+    .btn.copy {
+      background: var(--blue-d);
+      border-color: rgba(138,164,255,.28);
+      color: var(--blue-2);
+    }
+    .btn.done {
+      background: var(--ok-d);
+      border-color: rgba(61,214,163,.3);
+      color: #9beed0;
+    }
+    .tiny {
+      margin-top: 10px;
+      text-align: center;
+      color: var(--dim);
+      font-size: .72rem;
+    }
+
+    .toolbar { display: flex; gap: 8px; padding: 0 22px 14px; }
+    .toolbar .btn { flex: 1; }
+
+    .sheet {
+      margin: 0 22px 22px;
+      min-height: 390px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: #080a10;
+      padding: 18px;
+      overflow: auto;
+    }
+    .sheet pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: "Noto Sans Bengali", var(--font);
+      font-size: .92rem;
+      line-height: 1.75;
+    }
+    .void {
+      min-height: 390px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: var(--mute);
+      padding: 30px 10px;
+    }
+    .void i {
+      width: 58px; height: 58px;
+      display: grid; place-items: center;
+      margin: 0 auto 12px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.03);
+    }
+    .void h3 { color: var(--text); font-size: 1rem; margin-bottom: 6px; }
+    .void p { font-size: .82rem; max-width: 260px; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + var(--safe-b));
+      transform: translate(-50%, 12px);
+      background: #12151d;
+      border: 1px solid var(--line-2);
+      color: var(--text);
+      padding: 11px 16px;
+      border-radius: 999px;
+      font-size: .85rem;
+      font-weight: 600;
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transition: .2s ease;
+      max-width: calc(100% - 28px);
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0,0,0,.4);
+    }
+    .toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+    footer {
+      margin-top: 22px;
+      text-align: center;
+      color: var(--dim);
+      font-size: .75rem;
+    }
+
+    @media (max-width: 640px) {
+      .shell { width: min(100% - 18px, 1120px); }
+      .live { display: none; }
+      textarea, .sheet, .void { min-height: 250px; }
+      .pad { padding: 18px; }
+      .toolbar, .sheet { margin-left: 16px; margin-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="nav">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 4.2L21 20H3L12 4.2Z" stroke="#8aa4ff" stroke-width="1.7" stroke-linejoin="round"/>
+            <path d="M12 10v5.2" stroke="#8aa4ff" stroke-width="1.7" stroke-linecap="round"/>
+            <circle cx="12" cy="18" r="1" fill="#8aa4ff"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Gap Notice <em>Generator</em></h1>
+          <small>লিস্ট পেস্ট করুন, নোটিশ তৈরি হোক</small>
+        </div>
+      </div>
+      <div class="live"><b></b> Local</div>
+    </header>
+
+    <main class="grid">
+      <section class="panel">
+        <div class="pad">
+          <div class="kicker"><h2>ইনপুট</h2></div>
+
+          <div class="gap-box">
+            <label for="minGap">সর্বনিম্ন গ্যাপ সংখ্যা</label>
+            <div class="step">
+              <button type="button" id="gapMinus" aria-label="কমান">−</button>
+              <input id="minGap" type="number" inputmode="numeric" min="1" max="99" value="3" />
+              <button type="button" id="gapPlus" aria-label="বাড়ান">+</button>
+            </div>
+            <div class="preview-line" id="gapPreview">নোটিশে যাবে: <span>৩টি পোস্ট সাপোর্ট গ্যাপ ও কমেন্ট না করায়</span></div>
+            <p class="hint">এখানে যা লিখবেন সেটাই নোটিশের হেডলাইনে বসবে। একই সংখ্যা বা তার বেশি গ্যাপ থাকা নামই লিস্টে যাবে।</p>
+          </div>
+
+          <div class="lab">গ্যাপ লিস্ট <em id="charMeta">০ লাইন</em></div>
+          <div class="ta">
+            <textarea id="listInput" spellcheck="false" autocomplete="off" placeholder="১৫ আগস্ট ২০২৬, শনিবার
+
+Link No 105:- তে যারা কমেন্ট করেননি
+মোট গ্যাপ: 18 জন
+1. AT IK HA San
+2. Orithra Mazumder
+3. Sahariyar Ahmed Jishan
+
+Link No 121:- তে যারা কমেন্ট করেননি
+মোট গ্যাপ: 16 জন
+1. AT IK HA San
+2. Orithra Mazumder"></textarea>
+          </div>
+
+          <div class="pills" id="liveStats"></div>
+
+          <div class="actions">
+            <button class="btn go" id="btnGenerate" type="button">নোটিশ তৈরি করুন</button>
+            <button class="btn soft" id="btnSample" type="button">নমুনা লিস্ট</button>
+            <button class="btn soft wipe" id="btnClear" type="button">ইনপুট ক্লিয়ার</button>
+          </div>
+          <div class="tiny">Ctrl / ⌘ + Enter</div>
+        </div>
+      </section>
+
+      <section class="sticky">
+        <div class="panel">
+          <div class="pad" style="padding-bottom:12px">
+            <div class="kicker"><h2>নোটিশ</h2></div>
+            <div class="pills" id="outStats"></div>
+          </div>
+          <div class="toolbar">
+            <button class="btn copy" id="btnCopy" type="button" disabled>কপি করুন</button>
+            <button class="btn soft" id="btnSelect" type="button" disabled>সিলেক্ট</button>
+          </div>
+          <div class="sheet" id="paper">
+            <div class="void" id="emptyState">
+              <i>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                  <path d="M7 3.5h7.2L20 9.2V20a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 6 20V5a1.5 1.5 0 0 1 1-1.5Z" stroke="#8aa4ff" stroke-width="1.6"/>
+                  <path d="M14 3.6V9h5.3" stroke="#8aa4ff" stroke-width="1.6"/>
+                </svg>
+              </i>
+              <h3>নোটিশ এখনো তৈরি হয়নি</h3>
+              <p>লিস্ট পেস্ট করে গ্যাপ সংখ্যা দিন, তারপর তৈরি করুন।</p>
+            </div>
+            <pre id="output" hidden></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>ডেটা শুধু এই ডিভাইসের ব্রাউজারে সেভ থাকে</footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "gapNoticeGenerator.v2";
+      const BN = "০১২৩৪৫৬৭৮৯";
+      const $ = (id) => document.getElementById(id);
+
+      const minGapEl = $("minGap");
+      const listInput = $("listInput");
+      const outputEl = $("output");
+      const emptyState = $("emptyState");
+      const btnGenerate = $("btnGenerate");
+      const btnCopy = $("btnCopy");
+      const btnSelect = $("btnSelect");
+      const btnClear = $("btnClear");
+      const btnSample = $("btnSample");
+      const liveStats = $("liveStats");
+      const outStats = $("outStats");
+      const charMeta = $("charMeta");
+      const gapPreview = $("gapPreview");
+      const toastEl = $("toast");
+
+      const SAMPLE = [
+        "১৫ আগস্ট ২০২৬, শনিবার",
+        "",
+        "Link No 105:- তে যারা কমেন্ট করেননি",
+        "মোট গ্যাপ: 18 জন",
+        "1. AT IK HA San",
+        "2. Orithra Mazumder",
+        "3. Sahariyar Ahmed Jishan",
+        "4. Nafisa Rahman",
+        "5. Tanvir Hasan",
+        "",
+        "Link No 121:- তে যারা কমেন্ট করেননি",
+        "মোট গ্যাপ: 16 জন",
+        "1. AT IK HA San",
+        "2. Orithra Mazumder",
+        "3. Mehjabin Akter",
+        "4. Tanvir Hasan",
+        "",
+        "Link No 134:- তে যারা কমেন্ট করেননি",
+        "মোট গ্যাপ: 12 জন",
+        "1. AT IK HA San",
+        "2. Sahariyar Ahmed Jishan",
+        "3. Rafiul Islam",
+        "4. Tanvir Hasan"
+      ].join("\n");
+
+      function toBn(n) {
+        return String(n).replace(/\d/g, (d) => BN[d]);
+      }
+
+      function cleanText(s) {
+        return String(s || "")
+          .replace(/^\uFEFF/, "")
+          .replace(/[\u200B-\u200D\uFEFF\u00AD]/g, "")
+          .replace(/\u00A0/g, " ");
+      }
+
+      function clampInt(v, min, max, fallback) {
+        const n = parseInt(v, 10);
+        if (!Number.isFinite(n)) return fallback;
+        return Math.min(max, Math.max(min, n));
+      }
+
+      function parseList(raw) {
+        const text = cleanText(raw).replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+        const lines = text.split("\n");
+        const dateParts = [];
+        const links = [];
+        let current = null;
+        let seenLink = false;
+        const linkRe = /(?:link\s*no\.?|link\s*number|link\s*#|লিংক\s*(?:নং|নম্বর|no)?)\s*:?-?\s*(\d+)/i;
+        const nameRe = /^\s*(\d+)\s*[\.\)\-\:、,]\s*(.+?)\s*$/;
+        const skipRe = /^\s*(মোট\s*গ্যাপ|total\s*gap|gap\s*total)\b/i;
+
+        for (let i = 0; i < lines.length; i++) {
+          const trimmed = lines[i].trim();
+          if (!trimmed) continue;
+          const lm = trimmed.match(linkRe);
+          if (lm) {
+            seenLink = true;
+            current = { num: lm[1], names: [] };
+            links.push(current);
+            continue;
+          }
+          if (skipRe.test(trimmed)) continue;
+          if (!seenLink) {
+            dateParts.push(trimmed);
+            continue;
+          }
+          const nm = trimmed.match(nameRe);
+          if (nm && current) {
+            let name = cleanText(nm[2]).replace(/\s+/g, " ").trim();
+            name = name.replace(/^@+/, "").trim();
+            if (name) current.names.push(name);
+          }
+        }
+        return { date: dateParts.join("\n"), links };
+      }
+
+      function aggregate(parsed, minGap) {
+        const map = new Map();
+        parsed.links.forEach((link) => {
+          const seenInLink = new Set();
+          link.names.forEach((name) => {
+            const key = name.toLowerCase();
+            if (seenInLink.has(key)) return;
+            seenInLink.add(key);
+            if (!map.has(key)) map.set(key, { name, links: [], order: map.size });
+            map.get(key).links.push(Number(link.num));
+          });
+        });
+
+        const people = [];
+        map.forEach((p) => {
+          const uniq = [];
+          const used = new Set();
+          p.links.forEach((n) => {
+            if (!used.has(n)) { used.add(n); uniq.push(n); }
+          });
+          uniq.sort((a, b) => a - b);
+          people.push({ name: p.name, links: uniq, gap: uniq.length, order: p.order });
+        });
+
+        return {
+          all: people,
+          filtered: people
+            .filter((p) => p.gap >= minGap)
+            .sort((a, b) => b.gap - a.gap || a.order - b.order)
+        };
+      }
+
+      function buildNotice(date, gapCount, people) {
+        const n = toBn(gapCount);
+        const lines = [];
+        if (date) {
+          lines.push(date);
+          lines.push("");
+        }
+        lines.push(".  .  . 🚨 অফিসিয়াল নোটিশ 🚨 .  .  .");
+        lines.push("       🚫  KICKED OUT ALERT  🚫");
+        lines.push("");
+        lines.push(n + "টি পোস্ট সাপোর্ট গ্যাপ ও কমেন্ট না করায়");
+        lines.push("গ্রুপ রুলস অনুযায়ী সংশ্লিষ্ট আইডিগুলোকে Support Link Group থেকে রিমুভ করা হয়েছে।");
+        lines.push("Gap Supporters List ⬇️");
+        lines.push("");
+        people.forEach((p, i) => {
+          lines.push((i + 1) + ". @" + p.name + " সাপোর্ট গ্যাপ " + p.gap + " পোস্ট (" + p.links.join(", ") + ")");
+        });
+        lines.push("");
+        lines.push("📢 পুনরায় এড হতে হলে আপনাদেরকে —");
+        lines.push("✅ গ্যাপ যাওয়া সব পোস্টে সাপোর্ট কমপ্লিট করতে হবে");
+        lines.push("✅ একদিন নিজের লিংক না দিয়ে ফ্রি সাপোর্ট দিতে হবে");
+        lines.push("");
+        lines.push("⚠️ সাপোর্ট সম্পূর্ণ করে এডমিনকে জানানোর পরেই পুনরায় আপনাদেরকে এড করা হবে।");
+        return lines.join("\n");
+      }
+
+      function currentGap() {
+        return clampInt(minGapEl.value, 1, 99, 3);
+      }
+
+      function analyze() {
+        const minGap = currentGap();
+        const parsed = parseList(listInput.value);
+        return { minGap, parsed, ...aggregate(parsed, minGap) };
+      }
+
+      function pill(label, value, extra) {
+        return '<span class="pill ' + (extra || "") + '">' + label + " <b>" + value + "</b></span>";
+      }
+
+      function updateLive() {
+        const g = currentGap();
+        gapPreview.innerHTML = "নোটিশে যাবে: <span>" + toBn(g) + "টি পোস্ট সাপোর্ট গ্যাপ ও কমেন্ট না করায়</span>";
+        const lines = listInput.value.split(/\r?\n/).filter((l) => l.trim()).length;
+        charMeta.textContent = toBn(lines) + " লাইন";
+
+        if (!listInput.value.trim()) {
+          liveStats.innerHTML = "";
+          persist();
+          return;
+        }
+
+        const info = analyze();
+        liveStats.innerHTML = [
+          pill("লিংক", toBn(info.parsed.links.length)),
+          pill("ইউনিক নাম", toBn(info.all.length)),
+          pill("নোটিশে যাবে", toBn(info.filtered.length), info.filtered.length ? "ok" : "bad"),
+          info.parsed.date ? pill("তারিখ", info.parsed.date.split("\n")[0]) : ""
+        ].join("");
+        persist();
+      }
+
+      function showOutput(text, statsHtml) {
+        if (text) {
+          emptyState.hidden = true;
+          outputEl.hidden = false;
+          outputEl.textContent = text;
+          btnCopy.disabled = false;
+          btnSelect.disabled = false;
+        } else {
+          emptyState.hidden = false;
+          outputEl.hidden = true;
+          outputEl.textContent = "";
+          btnCopy.disabled = true;
+          btnSelect.disabled = true;
+        }
+        outStats.innerHTML = statsHtml || "";
+      }
+
+      function generate() {
+        if (!listInput.value.trim()) {
+          toast("আগে গ্যাপ লিস্ট পেস্ট করুন");
+          listInput.focus();
+          return;
+        }
+        minGapEl.value = currentGap();
+        const info = analyze();
+
+        if (!info.parsed.links.length) {
+          toast("কোনো Link No পাওয়া যায়নি");
+          showOutput("", pill("পার্স", "ব্যর্থ", "bad"));
+          persist();
+          return;
+        }
+        if (!info.filtered.length) {
+          toast("এই গ্যাপ সংখ্যায় কেউ নোটিশে পড়েনি");
+          showOutput("", pill("লিংক", toBn(info.parsed.links.length)) + pill("ফিল্টার পরে", "০", "bad"));
+          persist();
+          return;
+        }
+
+        const notice = buildNotice(info.parsed.date, info.minGap, info.filtered);
+        showOutput(
+          notice,
+          pill("লিংক", toBn(info.parsed.links.length)) +
+            pill("মোট নাম", toBn(info.all.length)) +
+            pill("নোটিশে", toBn(info.filtered.length), "ok")
+        );
+        persist();
+        toast("নোটিশ তৈরি হয়েছে · " + toBn(info.filtered.length) + " জন");
+        if (window.matchMedia("(max-width: 979px)").matches) {
+          $("paper").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+
+      function copyOutput() {
+        const text = outputEl.textContent || "";
+        if (!text) return;
+        const done = function () {
+          btnCopy.classList.add("done");
+          btnCopy.textContent = "কপি হয়েছে";
+          toast("ক্লিপবোর্ডে কপি হয়েছে");
+          setTimeout(function () {
+            btnCopy.classList.remove("done");
+            btnCopy.textContent = "কপি করুন";
+          }, 1500);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(fallbackCopy);
+        } else fallbackCopy();
+
+        function fallbackCopy() {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.cssText = "position:fixed;left:-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); done(); }
+          catch (e) { toast("কপি হয়নি, সিলেক্ট করে নিন"); }
+          document.body.removeChild(ta);
+        }
+      }
+
+      function selectOutput() {
+        const range = document.createRange();
+        range.selectNodeContents(outputEl);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        toast("টেক্সট সিলেক্ট হয়েছে");
+      }
+
+      function clearInputs() {
+        if (!listInput.value && !outputEl.textContent) {
+          toast("ক্লিয়ার করার মতো কিছু নেই");
+          return;
+        }
+        if (!window.confirm("ইনপুট লিস্ট ও তৈরি করা নোটিশ মুছে ফেলবেন?")) return;
+        listInput.value = "";
+        showOutput("", "");
+        updateLive();
+        toast("ইনপুট ক্লিয়ার হয়েছে");
+      }
+
+      function loadSample() {
+        listInput.value = SAMPLE;
+        updateLive();
+        toast("নমুনা লিস্ট লোড হয়েছে");
+        listInput.focus();
+      }
+
+      let toastTimer = null;
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.className = "toast on";
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.classList.remove("on"); }, 2300);
+      }
+
+      function persist() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            minGap: currentGap(),
+            listText: listInput.value,
+            output: outputEl.hidden ? "" : outputEl.textContent,
+            outStats: outStats.innerHTML
+          }));
+        } catch (e) {}
+      }
+
+      function restore() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("gapNoticeGenerator.v1");
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (data.minGap != null) minGapEl.value = clampInt(data.minGap, 1, 99, 3);
+          if (typeof data.listText === "string") listInput.value = data.listText;
+          if (data.output) showOutput(data.output, data.outStats || "");
+        } catch (e) {}
+      }
+
+      function bump(d) {
+        minGapEl.value = clampInt(Number(minGapEl.value || 0) + d, 1, 99, 1);
+        updateLive();
+      }
+
+      $("gapMinus").addEventListener("click", function () { bump(-1); });
+      $("gapPlus").addEventListener("click", function () { bump(1); });
+      minGapEl.addEventListener("change", function () {
+        minGapEl.value = currentGap();
+        updateLive();
+      });
+      minGapEl.addEventListener("input", updateLive);
+
+      let t = null;
+      listInput.addEventListener("input", function () {
+        clearTimeout(t);
+        t = setTimeout(updateLive, 160);
+      });
+
+      btnGenerate.addEventListener("click", generate);
+      btnCopy.addEventListener("click", copyOutput);
+      btnSelect.addEventListener("click", selectOutput);
+      btnClear.addEventListener("click", clearInputs);
+      btnSample.addEventListener("click", loadSample);
+      document.addEventListener("keydown", function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          generate();
+        }
+      });
+
+      restore();
+      updateLive();
+    })();
+  </script>
+</body>
+</html>
